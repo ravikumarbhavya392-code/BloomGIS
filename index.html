@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet"
+ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <title>BloomGIS | Smart Afforestation</title>
+
+    <style>
+  #map {
+    height: 450px;
+    width: 100%;
+    border-radius: 12px;
+    border: 2px solid #dce8dc;
+    z-index: 1;
+ }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+
+        body {
+            background: #f3f7f2;
+            color: #243b2b;
+        }
+
+        header {
+            background: #174c35;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 27px;
+        }
+
+        header span {
+            color: #a9e6b5;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 22px;
+            font-size: 14px;
+        }
+
+        .hero {
+            padding: 55px 7%;
+            background: linear-gradient(120deg, #174c35, #397c50);
+            color: white;
+        }
+
+        .hero h2 {
+            font-size: 34px;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            max-width: 650px;
+            line-height: 1.7;
+            color: #e1f0e4;
+        }
+
+        .container {
+            padding: 30px 7%;
+        }
+
+        .section-title {
+            margin-bottom: 20px;
+            font-size: 23px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000c;
+        }
+
+        .card .icon {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .card p {
+            color: #718074;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .analysis {
+            margin-top: 30px;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000c;
+        }
+
+        .analysis p {
+            margin-top: 12px;
+            color: #718074;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #174c35;
+            color: white;
+            margin-top: 40px;
+        }
+
+        @media(max-width: 600px) {
+            nav {
+                display: none;
+            }
+
+            .hero h2 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌱 Bloom<span>GIS</span></h1>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#modules">Modules</a>
+        <a href="#analysis">Analysis</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h2>Grow a Greener Tomorrow</h2>
+    <p>
+        A GIS-based smart afforestation platform that analyses
+        soil, moisture, climate and vegetation to identify
+        potential plantation locations and recommend suitable trees.
+    </p>
+</section>
+<section class="container">
+    <h2 class="section-title">🗺️ Explore India</h2>
+    <p style="margin-bottom: 18px; color: #718074;">
+        Explore geographical locations for environmental assessment.
+    </p>
+    <div style="display:flex; gap:10px; margin-bottom:15px;">
+    <input
+        type="text"
+        id="locationSearch"
+        placeholder="Search a location in India..."
+        style="padding:12px; flex:1; border:1px solid #ccc; border-radius:8px;"
+    >
+
+    <button
+        onclick="searchLocation()"
+        style="padding:12px 20px; background:#174c35; color:white; border:0; border-radius:8px; cursor:pointer;"
+    >
+        Search
+    </button>
+ </div>
+    <div id="map"></div>
+    <div class="analysis" id="environmentReport">
+    <h2>🌍 Environmental Analysis Report</h2>
+
+    <p id="selectedLocation">
+        Select a location on the map to begin analysis.
+    </p>
+
+    <div class="cards" style="margin-top:20px;">
+
+        <div class="card">
+            <div class="icon">🌱</div>
+            <h3>Soil Type</h3>
+            <p id="soil">Awaiting location data</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">💧</div>
+            <h3>Soil Moisture</h3>
+            <p id="moisture">Awaiting location data</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🌧️</div>
+            <h3>Rainfall</h3>
+            <p id="rainfall">Awaiting location data</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🌡️</div>
+            <h3>Temperature</h3>
+            <p id="temperature">Awaiting location data</p>
+        </div>
+
+    </div>
+
+</div>
+    <div class="analysis">
+        <h3>🌳 Tree Recommendations</h3>
+        <p id="trees">Select a location to explore suitable tree species.</p>
+    </div>
+
+    <div class="analysis">
+        <h3>📊 Plantation Suitability</h3>
+        <p id="suitability">Waiting for environmental assessment.</p>
+    </div>
+</div>
+</section>
+
+<main class="container">
+
+    <h2 class="section-title" id="modules">
+        Environmental Intelligence
+    </h2>
+
+    <div class="cards">
+
+        <div class="card" onclick="showDetails('GreenCover Analysis', `
+    <h3>Vegetation Monitoring</h3>
+    <p>Analyse vegetation using satellite-based NDVI.</p>
+    <h3>What BloomGIS can show</h3>
+    <ul>
+        <li>Vegetation health</li>
+        <li>Green cover distribution</li>
+        <li>Changes in vegetation over time</li>
+    </ul>
+`)">
+    <div class="icon">🌳</div>
+    <h3>GreenCover Analysis</h3>
+    <p>Study vegetation and existing green cover.</p>
+</div>
+
+    <div class="card" onclick="showDetails('Tree Advisor', `
+    <h3>Native Tree Recommendations</h3>
+    <p>Discover tree species suited to local environmental conditions.</p>
+
+    <h3>What BloomGIS provides</h3>
+    <ul>
+        <li>Native tree species suggestions</li>
+        <li>Soil and moisture preferences</li>
+        <li>Temperature and rainfall compatibility</li>
+        <li>Ecological benefits of each species</li>
+    </ul>
+`)">
+    <div class="icon">🌱</div>
+    <h3>Tree Advisor</h3>
+    <p>Discover tree species suitable for local conditions.</p>
+</div>
+
+        <div class="card" onclick="showDetails('Commercial Plantations', `
+    <h3>Commercial Forestry Recommendations</h3>
+    <p>Explore tree species that can support long-term economic opportunities.</p>
+
+    <h3>Suggested species</h3>
+    <ul>
+        <li><b>Melia dubia:</b> Plywood and timber</li>
+        <li><b>Casuarina:</b> Poles and pulp</li>
+        <li><b>Bamboo:</b> Construction and renewable products</li>
+        <li><b>Teak:</b> Premium timber</li>
+    </ul>
+
+    <h3>Economic assessment</h3>
+    <p>Compare growth periods, water needs, market demand and harvesting requirements before planting.</p>
+`)">
+    <div class="icon">💰</div>
+    <h3>Commercial Plantations</h3>
+    <p>Explore economically valuable tree plantation options.</p>
+</div>
+</div>
+    
+    <div id="cardDetails" style="display: none;
+    width:100%; clear:both;
+    margin-top:30px;
+    padding:25px;
+    background:#eef6ed;
+    border-left:5px solid #397c50;
+    border-radius:8px;
+">
+    <h2 id="detailTitle"></h2>
+    <div id="detailContent"></div>
+</div>
+    </div>
+
+    <section class="analysis" id="analysis">
+        <h2>Explore Environmental Analysis</h2>
+        <p>
+            BloomGIS brings together geographical and environmental
+            information to support smarter afforestation decisions.
+            Select a location to begin exploring its environmental
+            characteristics.
+        </p>
+        <p><strong>Coming next:</strong> Interactive GIS map and
+        location-based environmental assessment.</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 BloomGIS | Smart Afforestation System</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    const map = L.map('map').setView([22.5, 82.0], 5);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    L.marker([12.9716, 77.5946])
+        .addTo(map)
+        .bindPopup('<b>Bengaluru</b><br>Explore environmental conditions here.')
+        .openPopup();
+
+    map.on('click', function(e) {
+        L.marker(e.latlng)
+            .addTo(map)
+            .bindPopup('Selected location: ' +
+                e.latlng.lat.toFixed(4) + ', ' +
+                e.latlng.lng.toFixed(4))
+            .openPopup();
+    });
+    async function searchLocation() {
+        console.log("Search function starting");
+    const place = document.getElementById("locationSearch").value.trim();
+
+    if (!place) {
+        alert("Please enter a location.");
+        return;
+    }
+
+    try {
+        const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=in&limit=1&q="
+                    + encodeURIComponent(place);
+
+        const response = await fetch(url);
+        const results = await response.json();
+
+        if (results.length === 0) {
+            alert("Location not found. Try another name.");
+            return;
+        }
+
+        const lat = Number(results[0].lat);
+        const lon = Number(results[0].lon);
+        const weatherURL = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,soil_moisture_0_to_1cm&timezone=auto`;
+
+const weatherResponse = await fetch(weatherURL);
+const weatherData = await weatherResponse.json();
+
+document.getElementById("temperature").textContent =
+    weatherData.current.temperature_2m + " °C";
+
+document.getElementById("rainfall").textContent =
+    weatherData.current.precipitation + " mm (current precipitation)";
+    const soilMoisture = weatherData.current.soil_moisture_0_to_1cm;
+
+document.getElementById("moisture").textContent =
+    soilMoisture == null
+        ? "Data unavailable"
+        : soilMoisture.toFixed(3) + " m³/m³ (model estimate, 0–1 cm depth)";
+    const temp = weatherData.current.temperature_2m;
+const moisture = weatherData.current.soil_moisture_0_to_1cm;
+const rain = weatherData.current.precipitation;
+
+let treeSuggestions = [];
+
+if (temp != null && moisture != null && rain != null) {
+
+    if (temp > 30 && moisture < 0.20) {
+        treeSuggestions = ["Neem", "Babul"];
+    }
+    else if (temp < 20 && moisture > 0.25) {
+        treeSuggestions = ["Jamun", "Arjun"];
+    }
+    else if (moisture >= 0.20) {
+        treeSuggestions = ["Jamun", "Pongamia"];
+    }
+    else {
+        treeSuggestions = ["Neem", "Pongamia"];
+    }
+
+    document.getElementById("trees").textContent =
+        "Preliminary tree suggestions: " +
+        treeSuggestions.join(", ") +
+        ". Verify native status, soil type and local rainfall before planting.";
+
+} else {
+    document.getElementById("trees").textContent =
+        "Insufficient environmental data for recommendations.";
+}
+// Preliminary plantation assessment
+let suitabilityScore = 0;
+let indicators = 0;
+
+if (moisture != null) {
+    suitabilityScore += moisture >= 0.15 ? 1 : 0;
+    indicators++;
+}
+
+if (temp != null) {
+    suitabilityScore += (temp >= 15 && temp <= 35) ? 1 : 0;
+    indicators++;
+}
+
+if (rain != null) {
+    suitabilityScore += rain > 0 ? 1 : 0;
+    indicators++;
+}
+
+if (indicators > 0) {
+    let percentage = Math.round(
+        (suitabilityScore / indicators) * 100
+    );
+
+    document.getElementById("suitability").textContent =
+        "Preliminary indicator score: " + percentage + "%";
+
+}
+
+        map.setView([lat, lon], 12);
+
+        L.marker([lat, lon])
+            .addTo(map)
+            .bindPopup("<b>" + place + "</b>")
+            .openPopup();
+
+    } catch (error) {
+        alert("Unable to search. Please check your internet connection.");
+    }
+}
+
+document.getElementById("locationSearch").addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        searchLocation();
+    }
+});
+
+</script>
+<script>
+ const bloomDetails = {
+    "GreenCover Analysis": `
+
+        <p><b>Introduction</b></p>
+        <p>Green cover represents the vegetation present across a geographical area, including forests, tree plantations, grasslands and other vegetated land. Monitoring green cover is important for understanding ecosystem health, identifying areas experiencing vegetation loss and supporting afforestation planning.</p>
+
+        <h3>1. Satellite-based vegetation monitoring</h3>
+        <p>BloomGIS can use satellite imagery to examine vegetation patterns over selected locations. Satellite observations help identify changes in vegetation and compare green cover across different periods.</p>
+
+        <h3>2. NDVI – Normalized Difference Vegetation Index</h3>
+        <p>NDVI is an indicator derived from red and near-infrared satellite observations. It is commonly used to assess vegetation greenness.</p>
+        <p>Higher positive NDVI values often indicate greener vegetation, while low values may indicate sparse vegetation, bare soil or built-up surfaces. Water and clouds can produce other values. NDVI alone cannot identify tree species or prove that land is available for planting.</p>
+
+        <h3>3. Green cover change detection</h3>
+        <p>Comparing satellite images from different dates can help identify areas where vegetation has increased, decreased or remained relatively stable. Seasonal changes, crop cycles, cloud cover and differences in imagery must be considered before interpreting these changes.</p>
+
+        <h3>4. Importance for afforestation</h3>
+        <p>Green cover information can help identify areas that may need ecological restoration, support vegetation monitoring and provide a baseline for evaluating plantation programmes. Field verification and land-use information are essential before selecting planting sites.</p>
+
+        <h3>Expected outcome</h3>
+        <p>A location-based understanding of vegetation distribution and changes, supporting better-informed environmental planning.</p>
+    `,
+
+    "Tree Advisor": `
+        
+        <p><b>Introduction</b></p>
+        <p>Choosing the right tree species is essential for successful afforestation. A tree that grows well in one region may struggle in another because of differences in soil, rainfall, temperature and water availability. BloomGIS aims to support location-based tree selection using environmental information and regional species records.</p>
+
+        <h3>1. Why native trees matter</h3>
+        <p>Native tree species have naturally occurring ranges in their respective regions. They can support local biodiversity, provide food and shelter for wildlife and contribute to ecosystem restoration. However, native status and suitability must be verified at the district or ecological-region level.</p>
+
+        <h3>2. Factors considered</h3>
+        <ul>
+            <li>Soil texture, drainage and soil characteristics.</li>
+            <li>Soil moisture and water availability.</li>
+            <li>Annual and seasonal rainfall.</li>
+            <li>Temperature and local climatic conditions.</li>
+            <li>Native distribution and ecological compatibility.</li>
+            <li>Plantation purpose and maintenance requirements.</li>
+        </ul>
+
+        <h3>3. Example tree species</h3>
+        <p><b>Neem (Azadirachta indica):</b> A drought-tolerant tree widely cultivated in India. It is useful in suitable dry and semi-arid landscapes.</p>
+        <p><b>Jamun (Syzygium cumini):</b> A native Indian tree associated with varied moist and seasonal environments. It provides fruit and supports wildlife.</p>
+        <p><b>Arjun (Terminalia arjuna):</b> Commonly associated with riverbanks and moist environments. It is an important species to consider in suitable restoration settings.</p>
+        <p><b>Pongamia (Millettia pinnata):</b> A multipurpose tree found in India, including Karnataka. It has ecological and traditional economic uses.</p>
+
+        <h3>4. Recommendation methodology</h3>
+        <p>BloomGIS should compare available environmental measurements with verified species requirements and documented native distribution. Recommendations should distinguish confirmed regional suitability from preliminary suggestions.</p>
+
+        <h3>Expected outcome</h3>
+        <p>More informed tree selection that balances local ecological restoration, climate compatibility and long-term survival.</p>
+    `,
+
+    "Commercial Plantations": `
+    
+        <p><b>Introduction</b></p>
+        <p>Commercial forestry involves cultivating trees for products such as timber, plywood, paper, poles and bamboo-based materials. It can provide long-term economic opportunities for farmers and plantation owners when species are selected according to local growing conditions and market demand.</p>
+
+        <h3>1. Melia dubia – Malabar Neem</h3>
+        <p>Melia dubia is a fast-growing timber species cultivated in parts of India. Its wood is used in plywood, timber and related industries. Growth and harvesting periods depend on soil, rainfall, management and local market requirements. A commonly discussed rotation is approximately 8–12 years, but this is not guaranteed.</p>
+
+        <h3>2. Casuarina</h3>
+        <p>Casuarina species are cultivated for poles, pulpwood and other wood products. Some commercial plantations use relatively short rotations, often around 3–5 years depending on the location and intended product. Water availability, wind exposure and local ecological suitability should be assessed.</p>
+
+        <h3>3. Bamboo</h3>
+        <p>Bamboo is a rapidly renewable grass with applications in construction, furniture, handicrafts, paper and other industries. Harvesting depends on species and culm maturity. It can offer repeated harvest opportunities when managed sustainably.</p>
+
+        <h3>4. Teak</h3>
+        <p>Teak (Tectona grandis) is a valuable timber tree used in furniture, construction and other wood products. It generally requires a much longer growing period than short-rotation commercial species. Site quality, management and harvesting regulations strongly influence returns.</p>
+
+        <h3>5. Economic factors to evaluate</h3>
+        <ul>
+            <li>Initial sapling and plantation establishment costs.</li>
+            <li>Water, irrigation and maintenance requirements.</li>
+            <li>Expected survival and replacement costs.</li>
+            <li>Time until harvest and local buyer demand.</li>
+            <li>Transport, labour and processing expenses.</li>
+            <li>Land ownership, harvesting permissions and applicable regulations.</li>
+        </ul>
+
+        <h3>6. Environmental responsibility</h3>
+        <p>Commercial plantations should not replace natural forests or ecologically important grasslands. Species selection should consider local biodiversity, water resources, soil conditions and risks associated with monoculture plantations. Native mixed-species planting may be more appropriate in restoration areas.</p>
+
+        <h3>Expected outcome</h3>
+        <p>BloomGIS aims to help users compare commercial tree options using environmental suitability and economic considerations, without promising guaranteed profits or harvest yields.</p>
+    `
+};
+
+function showDetails(title) {
+    const panel = document.getElementById("cardDetails");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailContent = document.getElementById("detailContent");
+
+    if (!panel || !detailTitle || !detailContent) {
+        alert("Card details HTML section is missing.");
+        return;
+    }
+
+    detailTitle.textContent = title;
+detailContent.innerHTML =
+    bloomDetails[title] || "<p>Information unavailable.</p>";
+    const resources = {
+        "GreenCover Analysis": [
+            ["ISRO Bhuvan Forest Portal", "https://bhuvan-app1.nrsc.gov.in/ka_forest/"],
+            ["ISRO Forest and Environment", "https://www.isro.gov.in/ForestandEnvironment.html"]
+        ],
+        "Tree Advisor": [
+            ["India Trees Portal – IISc", "https://indiatrees-ces.iisc.ac.in/"],
+            ["India Trees Advanced Search", "https://indiatrees-ces.iisc.ac.in/advsrh.php"]
+        ],
+        "Commercial Plantations": [
+            ["India Trees Portal – IISc", "https://indiatrees-ces.iisc.ac.in/"],
+            ["NRSC", "https://www.nrsc.gov.in/"]
+        ]
+    };
+
+    const links = resources[title] || [];
+
+    detailContent.innerHTML += `
+        <hr>
+        <h3>Useful Resources</h3>
+        <ul>
+            ${links.map(item =>
+                `<li><a href="${item[1]}" target="_blank" rel="noopener">${item[0]}</a></li>`
+            ).join("")}
+        </ul>
+    `;
+
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+</script>
+</body>
+</html>
